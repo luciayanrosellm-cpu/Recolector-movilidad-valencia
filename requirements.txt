@@ -1,5 +1,4 @@
 pandas>=2.0
-requests>=2.31
-gtfs-realtime-bindings>=1.0
-black==26.10.1
-isort==9.0.2
+pyarrow>=14
+matplotlib>=3.7
+ipykernel>=6

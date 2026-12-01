@@ -1,60 +1,110 @@
-## Propuesta 3 · Asistente de movilidad cotidiana en Valencia
+# Actividad 1 · Python: fuentes de datos, EDA y limpieza
 
-### 1. Título y descripción
-Una aplicación para ayudar a residentes y turistas en Valencia a organizar sus desplazamientos y actividades según la meteorología y la información de movilidad disponible.
-El usuario introduce lugares y horarios y consulta información relevante para decidir si mantener su planificación, revisar un horario o considerar otra opción de desplazamiento.
+## 1. Idea candidata y datos necesarios
 
-### 2. Problema y usuario
-Residentes y turistas necesitan anticipar cómo la lluvia, el viento y la disponibilidad del transporte pueden afectar a sus desplazamientos y actividades.
-Actualmente deben consultar distintas aplicaciones y páginas para conocer la previsión meteorológica, encontrar bicicletas disponibles y comprobar el tráfico. Después deben relacionar esa información con su planificación.
-El producto busca reducir la incertidumbre, el tiempo dedicado a organizar los desplazamientos y los contratiempos evitables.
+**Idea candidata:** asistente de movilidad cotidiana en Valencia, que anticipa si un trayecto habitual se verá afectado por la disponibilidad de Valenbisi, el tiempo o los retrasos de Cercanías. *(Completar: por qué se eligió a partir del feedback de la actividad 0.)*
 
-### 3. Uso y valor
-**Ejemplo de una persona residente:** introduce los trayectos casa–trabajo–gimnasio y sus horarios. Consulta las condiciones meteorológicas previstas y las estaciones de Valenbisi próximas, con bicicletas y anclajes disponibles. Si se espera lluvia durante uno de los desplazamientos, puede valorar revisar su horario o planificación y además cambiar de medio de transporte.
-**Ejemplo de una persona turista:** organiza una visita a la playa. Consulta la previsión de viento y lluvia para esa ubicación y horario, junto con las opciones de movilidad disponibles. Esta información le permite valorar cambiar la hora de la visita o elegir otra actividad.
-El valor consiste en reunir información dispersa y relacionarla con los lugares, horarios y necesidades del usuario. Las recomendaciones no garantizarán la seguridad y tendrán en cuenta los avisos oficiales disponibles.
+| Necesidad del producto | Información | Variables principales | Estado |
+|---|---|---|---|
+| ¿Habrá bicis o anclajes en mi estación a la hora de salida? | Disponibilidad de Valenbisi en el tiempo | estación, hora, bicis, anclajes libres, capacidad, coordenadas | **Obtenido** (desde el 16/11/2026) |
+| ¿Afectará el tiempo a mi trayecto? | Tiempo observado y previsto | temperatura, precipitación, viento, rachas | **Obtenido**, pero sin episodios de lluvia todavía |
+| ¿Es el tren una buena alternativa? | Retrasos y avisos de Cercanías Valencia | línea, tren, retraso, cancelación, texto del aviso | **Obtenido** |
+| Contexto del tráfico (ampliación) | Estado de los tramos | tramo, estado | **Obtenido**, fuera del MVP |
+| Festivos | Calendario laboral de Valencia | fecha, tipo de día | **Pendiente** |
 
-### 4. Datos y fuentes candidatas
+Las fuentes en tiempo real no guardan su pasado. Por eso el equipo creó un **recolector** que guarda una foto de cada fuente cada 10 minutos en un repositorio público: <https://github.com/luciayanrosellm-cpu/Recolector-movilidad-valencia>. Es la adquisición automatizada (ampliación opcional de esta actividad).
 
-| Fuente | Información necesaria | Estado del acceso |
-|---|---|---|
-| [AEMET OpenData](https://www.aemet.es/es/datos_abiertos/AEMET_OpenData) | Predicciones meteorológicas y avisos oficiales. | Servicio identificado; pendiente de validar los productos concretos y sus requisitos de acceso. |
-| [Open-Meteo](https://open-meteo.com/en/docs) | Previsión por coordenadas: precipitación, viento y temperatura. | Alternativa candidata; se comprobó una consulta de datos históricos, pero falta validar las consultas previstas para el producto. |
-| [Valenbisi — Datos abiertos del Ayuntamiento](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad) | Ubicación de estaciones, bicicletas disponibles, anclajes libres y fecha de actualización. | Acceso JSON comprobado el 5 de noviembre de 2026. El portal declara actualización cada 10 minutos. |
-| [Estado del tráfico de Valencia](https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real) | Estado de circulación por tramos: fluido, denso, congestionado o cortado. | Fuente y recursos identificados; pendiente de probar su integración. El portal declara actualización cada 3 minutos. |
+## 2. Fichas de las fuentes
 
-**Condiciones de uso y privacidad**
-- Open-Meteo ofrece acceso gratuito para uso no comercial, sujeto a límites y condiciones.
-- Se comprobarán las condiciones específicas de los productos seleccionados de AEMET.
-- No se ha confirmado un histórico público de disponibilidad de Valenbisi; una función predictiva podría requerir recopilar observaciones.
+### Valenbisi · disponibilidad
 
-### 5. Primera versión o MVP
-El alcance definitivo se concretará después del feedback del profesor (y equipo) y de comprobar la viabilidad de las fuentes. Se consideran tres versiones alternativas o evolutivas:
-
-| Versión | Funciones principales |
+| Apartado | Detalle |
 |---|---|
-| **MVP 1 · Planificar un trayecto** | Introducir origen, destino y horario; consultar meteorología y estaciones cercanas con disponibilidad actual. |
-| **MVP 2 · Anticipar disponibilidad** | Añadir una estimación de bicicletas y anclajes para la hora prevista del desplazamiento, condicionada a disponer de histórico suficiente. |
-| **MVP 3 · Organizar el día** | Introducir varios lugares y horarios, visualizar los trayectos del día e identificar cuáles conviene revisar ante cambios meteorológicos. |
+| Origen y acceso | Ajuntament de València, portal de datos abiertos: <https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad>. Servicio GeoJSON sin registro. Fecha de acceso: desde el 16/11/2026, automático |
+| Condiciones de uso | **CC BY 4.0** (confirmado en la ficha del dataset): permite usar, transformar, redistribuir y publicar muestras citando la fuente |
+| Protección y privacidad | Sin datos personales. Se puede compartir |
+| Frecuencia y cobertura | La fuente se actualiza cada 10 min. Cubre las 275 estaciones del servicio en la ciudad. Retraso entre el hecho y el dato: inferior a 10 min |
+| Granularidad | Una fila = una estación en una captura. Identificador: `number`. Campos: bicis (`available`), anclajes libres (`free`), capacidad (`total`), hora de actualización (`updated_at`), coordenadas |
 
-La preferencia inicial del equipo se centra en los MVP 1 y 3. La función predictiva propia se definirá durante la validación de los datos y del alcance académico.
+### Estado del tráfico
 
-**Fuera del alcance inicial:** integración con calendarios, reservas, cálculo de rutas optimizadas, predicción de accidentes e integración con metro u otros transportes cuyos datos no se hayan confirmado.
+| Apartado | Detalle |
+|---|---|
+| Origen y acceso | Ajuntament de València: <https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real>. GeoJSON sin registro |
+| Condiciones de uso | CC BY 4.0, según la ficha del portal |
+| Protección y privacidad | Sin datos personales |
+| Frecuencia y cobertura | La fuente se actualiza cada 3 min; el recolector guarda una foto cada 10 min. 462 tramos de la ciudad |
+| Granularidad | Una fila = un tramo en una captura. Identificador estable: `gid`. Estado: 0 fluido, 1 denso, 2 congestionado, 3 cortado |
 
-#### Bocetos de las tres versiones
-<img width="1536" height="1024" alt="Movilidad cotidiana_ tres prototipos en Valencia" src="https://github.com/user-attachments/assets/f2e1ffd1-0a91-49a9-96cd-3c33eb33f203" />
+### Meteorología · Open-Meteo
 
-*Prototipos conceptuales con datos ficticios. Ilustran posibles versiones del producto; no representan funciones ya implementadas ni un alcance definitivo.*
+| Apartado | Detalle |
+|---|---|
+| Origen y acceso | <https://open-meteo.com>, API sin registro, coordenadas del centro de Valencia (39,47; −0,38) |
+| Condiciones de uso | **Pendiente de confirmar** en su web: condiciones distintas para uso comercial y no comercial. Alternativa oficial: AEMET OpenData (requiere clave gratuita) |
+| Protección y privacidad | Sin datos personales |
+| Frecuencia y cobertura | Observación en intervalos de 15 min (y previsión horaria de 48 h, guardada aparte). Un único punto para toda la ciudad: no recoge diferencias entre barrios |
+| Granularidad | Una fila = un intervalo de 15 min. Campos: temperatura (°C), humedad (%), precipitación (mm), código de tiempo, viento y rachas (km/h) |
 
-### 6. Viabilidad y dudas
-La principal dificultad será integrar fuentes con diferentes frecuencias de actualización y convertir sus datos en información útil para el usuario.
+### Cercanías Valencia · retrasos y avisos (Renfe)
 
-Antes de confirmar el alcance, comprobaremos:
-- Acceso, continuidad, cobertura y condiciones de reutilización de las fuentes.
-- Calidad de los datos y detección de información desactualizada.
-- Correspondencia entre ubicaciones, horarios y previsiones meteorológicas.
-- Utilidad de las funciones para residentes y turistas.
-- Disponibilidad de histórico si se incorpora una función predictiva.
-- Funcionamiento del producto cuando una fuente no esté disponible.
+| Apartado | Detalle |
+|---|---|
+| Origen y acceso | Renfe, GTFS-Realtime: `gtfsrt.renfe.com/trip_updates.pb` y `alerts.pb`, sin registro. Se filtran a la zona de Valencia con los horarios oficiales (GTFS) |
+| Condiciones de uso | **Pendiente de confirmar** en el portal de datos de Renfe |
+| Protección y privacidad | Sin datos personales |
+| Frecuencia y cobertura | Tiempo real. Líneas C1 a C6 del núcleo de Valencia |
+| Granularidad | Retrasos: una fila = un tren en una captura (clave `captura` + `trip_id`). Avisos: una fila = un aviso activo en una captura |
 
-El proyecto comenzará con un ámbito limitado a Valencia y un conjunto reducido de funciones, ampliable según los resultados y el feedback recibido.
+### Fuentes descartadas
+
+Metrovalencia y la EMT no publican su tiempo real como datos abiertos. Solo se guardan sus horarios (GTFS) y **no se usan APIs no oficiales de sus apps**.
+
+## 3. EDA y diagnóstico
+
+El análisis completo, con código, tablas y gráficos, está en [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb). Muestra analizada: del 16/11/2026 11:04 al 01/12/2026 15:41 (más de dos semanas).
+
+| Fuente | Problema detectado | ¿Error o dato válido? | Decisión |
+|---|---|---|---|
+| Valenbisi | La estación 299 "LABMAD" está en un laboratorio de Madrid (1.337 filas) | Error para nuestro uso (estación de pruebas) | Se elimina |
+| Valenbisi | 2 observaciones con bicis + libres > total (estaciones 65 y 42) | Error de la fuente (imposible) | Se eliminan |
+| Valenbisi | En un 24,6 % de las observaciones, bicis + libres < total | Válido: anclajes averiados o bloqueados | Se conserva y se calcula `anclajes_no_operativos` |
+| Valenbisi | `gid` cambia para una misma estación (hasta 17 valores) | — | Se usa `number` como identificador |
+| Valenbisi | 56 repeticiones de estación y hora de actualización | Todas de la estación 299; 0 entre estaciones reales | Se eliminan con la estación 299; se mantiene la regla de deduplicación |
+| Todas | Huecos de captura: 12 de más de 1 h, el mayor de 14 h, sobre todo del 16 al 19/11 | Limitación de cobertura | No se imputa. Una franja sin captura es falta de dato |
+| Meteorología | El mismo intervalo de 15 min se lee varias veces (380 repeticiones) | Duplicado | Se queda una lectura por intervalo |
+| Meteorología | Precipitación 0 en todo el periodo | Válido, pero limita el análisis | Se documenta como limitación |
+| Cercanías | 2 adelantos de 37 y 105 min | Error de la fuente (imposible en la práctica) | Se eliminan |
+| Cercanías | 1.793 adelantos de hasta 30 min | Válido: tren adelantado | Se conservan |
+| Cercanías | 226 nulos en `proxima_parada` | Válido: trenes cancelados | Se conservan |
+| Cercanías | 37 retrasos de más de 1 h (20 en la C6, 11 en la C3, 4 en la C2 y 2 en la C1) | Poco habitual; en la C3 coincide con avisos de servicio por autobús por obras | Se conservan y se marcan como atípicos. *(Pendiente: revisar con los avisos los de la C6.)* |
+| Avisos | Cada aviso se repite en todas las capturas (29.779 filas, 379 avisos); `titulo` siempre vacío | Repetición esperada | Una fila por aviso con primera y última aparición; se elimina `titulo` |
+| Tráfico | 10 % sin `idtramo` ni `denominacion`; 11 % sin estado; `the_geom` vacía | Falta de dato | Se recupera `tramo_id` de `fiwareid`; el estado nulo se deja nulo; se elimina `the_geom`. No se elimina ninguna fila: no hay duplicados ni estados fuera de rango |
+
+## 4. Pipeline de limpieza
+
+Código: [`src/silver.py`](../../src/silver.py). Orden: carga → diagnóstico → limpieza → validación → guardado. Cada transformación responde a un problema de la tabla anterior y queda contada en el informe. El notebook importa estas funciones; el proceso no está duplicado.
+
+- **Carga:** une los CSV de `data/raw/`, copia sin modificar de lo que guarda el recolector. Se puede volver a obtener con `python src/silver.py --descargar`.
+- **Validación:** claves únicas, ausencia de nulos en campos necesarios, rangos y reglas del dominio (por ejemplo, bicis + libres ≤ total, estaciones dentro de Valencia). Todas correctas.
+- **Salida:** `data/silver/<fuente>.parquet`. Parquet conserva los tipos (fechas, enteros, booleanos), que en CSV se perderían.
+
+## 5. Antes y después
+
+Informe completo, generado por el pipeline: [`docs/evidencias/silver_antes_despues.md`](../evidencias/silver_antes_despues.md).
+
+| Fuente | Filas antes | Columnas antes | Filas después | Columnas después | Duplicados por clave (antes) |
+|---|---|---|---|---|---|
+| valenbisi | 475.254 | 14 | 473.915 | 13 | 56 |
+| meteo | 1.415 | 10 | 1.035 | 8 | 380 |
+| renfe_retrasos | 46.332 | 6 | 46.330 | 8 | 0 |
+| renfe_avisos | 29.779 | 8 | 379 | 8 | 29400 |
+| trafico | 796.950 | 7 | 796.950 | 5 | 0 |
+
+## 6. Conclusiones
+
+- **Los datos sirven para la idea:** hay disponibilidad real por estación con la resolución necesaria, tiempo y retrasos de tren, todo con acceso confirmado y automatizado.
+- **Falta información:** episodios de lluvia (el efecto del tiempo todavía no se puede medir), más semanas de datos y el calendario de festivos.
+- **Cambios de alcance:** el tráfico queda fuera del MVP; metro y autobús solo con horarios.
+- **Limitaciones y sesgos:** huecos de captura (12 de más de 1 h, sobre todo los primeros días); un único punto meteorológico para toda la ciudad; muestra de días laborables de otoño, que no representa el verano ni las Fallas.
+- **Siguiente paso:** mantener el recolector y revisar su cobertura cada semana, confirmar las condiciones de uso pendientes y cargar silver en la base de datos (actividad 2).

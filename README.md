@@ -1,26 +1,32 @@
-# Proyecto Transversal
+# Datos
 
-## Integrantes del equipo
+## Origen
 
-| Integrante | Usuario de GitHub |
-|---|---|
-| Lucía Yan Rosell | [@luciayanrosellm-cpu](https://github.com/luciayanrosellm-cpu) |
-| Marina Cañizo | [@MariCanizo](https://github.com/MariCanizo) |
-| Rocío Ortega | [@rocioortegaaz](https://github.com/rocioortegaaz) |
-| William Wagner | [@wagner97487](https://github.com/wagner97487) |
+Los datos los recoge cada 10 minutos el [recolector de movilidad](https://github.com/luciayanrosellm-cpu/Recolector-movilidad-valencia), un repositorio público del equipo. Guarda una foto de cada fuente en `data/raw/<fuente>/AAAA/MM/DD/HHMM.csv.gz`. Fuentes, licencias y frecuencias: [docs/entregas/01_python.md](../docs/entregas/01_python.md#2-fichas-de-las-fuentes).
 
-## Estado del proyecto
+## Cómo obtener la muestra y generar silver
 
-**Estado actual:** Exploración de ideas.
+Desde la raíz del repositorio:
 
-Actualmente estamos explorando y evaluando diferentes propuestas para seleccionar el proyecto que desarrollaremos durante el curso.
+```bash
+pip install -r requirements.txt
+python src/silver.py --descargar
+```
 
-## Entrega inicial
+1. Descarga los CSV del recolector en `data/raw/` (copia sin modificar). Para reproducir exactamente la muestra de la entrega, usad el estado del repositorio del recolector en la fecha indicada en el informe.
+2. Limpia y valida cada fuente.
+3. Guarda `data/silver/<fuente>.parquet` y el informe `docs/evidencias/silver_antes_despues.md`.
 
-En el siguiente documento se encuentran las propuestas de ideas planteadas por el equipo:
+Sin `--descargar`, reutiliza lo que ya haya en `data/raw/`.
 
-[00 - Exploración de ideas](docs/entregas/)
+## Capa silver
 
-## Nombre del proyecto
+| Archivo | Una fila es… | Clave | Campos principales |
+|---|---|---|---|
+| `valenbisi.parquet` | una estación en una actualización de la fuente | `estacion_id`, `actualizado` | bicis, anclajes libres, anclajes totales, anclajes no operativos, coordenadas |
+| `meteo.parquet` | un intervalo de 15 min | `hora_dato` | temperatura, humedad, precipitación, viento, rachas |
+| `renfe_retrasos.parquet` | un tren de Cercanías Valencia en una captura | `captura`, `trip_id` | línea, retraso (s), cancelado, retraso atípico |
+| `renfe_avisos.parquet` | un aviso | `aviso_id` | texto, líneas, primera y última aparición |
+| `trafico.parquet` | un tramo en una captura | `captura`, `gid` | tramo, estado |
 
-El repositorio tiene un nombre provisional que se actualizará una vez que el equipo haya seleccionado la idea definitiva.
+Todas las horas están en hora de Madrid. `data/raw/` y `data/silver/` no se suben a GitHub: se regeneran con el comando anterior.
