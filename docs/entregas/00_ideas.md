@@ -1,3 +1,16 @@
+# Actividad 0 · Equipo e ideas de producto
+
+## Equipo
+
+| Integrante | Usuario de GitHub |
+|---|---|
+| Lucía Yan Rosell | @luciayanrosellm-cpu |
+| William Wagner | @wagner97487 |
+| Marina Cañizo | @MariCanizo |
+| Rocío Ortega | @rocioortegaaz |
+
+**Idea elegida:** Propuesta 3 · Asistente de movilidad cotidiana en Valencia (ver [01_python.md](01_python.md)).
+
 
 # WALLET – Sistema de finanzas personales.
 
@@ -5,7 +18,7 @@ Wallet es una aplicación de finanzas personales que busca ayudar a las personas
 
 Usuario: evaluador
 
-Clave: E9E}A^0|5s5r
+Clave: Credenciales de prueba disponibles bajo petición al equipo.
 
 La idea para la siguiente etapa es evolucionar el proyecto desarrollando un nuevo backend con Django e incorporar herramientas de Data Science. Buscamos que la aplicación no se limite a registrar ingresos y gastos, sino que también permita analizar los hábitos de consumo, detectar patrones, estimar gastos futuros y ofrecer recomendaciones que ayuden a los usuarios a entender mejor cómo utilizan su dinero.
 
