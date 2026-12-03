@@ -10,7 +10,9 @@ from urllib.request import urlopen
 import pandas as pd
 import requests
 
-from logs import log
+import logging
+
+log = logging.getLogger("recolector")
 
 CABECERAS = {"User-Agent": "recolector-movilidad-valencia (proyecto academico)"}
 

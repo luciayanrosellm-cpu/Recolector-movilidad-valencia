@@ -5,8 +5,10 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-from logs import log
-from utils import descargar, ultimo_gtfs
+from src.utils import descargar, ultimo_gtfs
+import logging
+
+log = logging.getLogger("recolector")
 
 GTFS = {
     "emt": (

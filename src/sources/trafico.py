@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from utils import descargar, geojson_a_tabla, guardar
+from src.utils import descargar, geojson_a_tabla, guardar
 
 URL_TRAFICO = "https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/192/query?where=1=1&outFields=*&f=geojson"
 

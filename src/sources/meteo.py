@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from utils import descargar, guardar
+from src.utils import descargar, guardar
 
 URL_METEO = (
     "https://api.open-meteo.com/v1/forecast?latitude=39.4699&longitude=-0.3763&timezone=Europe%2FMadrid&forecast_days=2"
