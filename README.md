@@ -9,7 +9,9 @@ Máster de Data Science e IA · Edición 2026–2027
 | Integrante | Usuario de GitHub |
 |---|---|
 | Lucía Rosell | [@luciayanrosellm-cpu](https://github.com/luciayanrosellm-cpu) |
-| *[Nombre y apellidos]* | *[@usuario]* |
+| Marina Cañizo | [@MariCanizo](https://github.com/MariCanizo) |
+| Rocío Ortega | [@rocioortegaaz](https://github.com/rocioortegaaz) |
+| William Wagner | [@wagner97487](https://github.com/wagner97487) |
 
 ## Estado del proyecto
 
