@@ -1,32 +1,132 @@
-# Datos
+# Movilidad Valencia · Proyecto transversal Evolve
 
-## Origen
+Asistente de movilidad cotidiana en Valencia: anticipa si un trayecto habitual se verá afectado por la disponibilidad de **Valenbisi**, el **tiempo** o los **retrasos de Cercanías**.
 
-Los datos los recoge cada 10 minutos el [recolector de movilidad](https://github.com/luciayanrosellm-cpu/Recolector-movilidad-valencia), un repositorio público del equipo. Guarda una foto de cada fuente en `data/raw/<fuente>/AAAA/MM/DD/HHMM.csv.gz`. Fuentes, licencias y frecuencias: [docs/entregas/01_python.md](../docs/entregas/01_python.md#2-fichas-de-las-fuentes).
+Máster de Data Science e IA · Edición 2026–2027
 
-## Cómo obtener la muestra y generar silver
+## Equipo
 
-Desde la raíz del repositorio:
+| Integrante | Usuario de GitHub |
+|---|---|
+| Lucía Rosell | [@luciayanrosellm-cpu](https://github.com/luciayanrosellm-cpu) |
+| *[Nombre y apellidos]* | *[@usuario]* |
 
-```bash
-pip install -r requirements.txt
-python src/silver.py --descargar
+## Estado del proyecto
+
+**Actividad 1 terminada · Idea candidata validada con datos reales.** Tenemos acceso automatizado a cuatro fuentes abiertas, más de dos semanas de muestra y una capa *silver* limpia y validada, lista para cargar en SQL (actividad 2).
+
+| Actividad | Estado | Entrega |
+|---|---|---|
+| 0 · Equipos, ideas y repositorio | Entregada | [docs/entregas/00_ideas.md](docs/entregas/00_ideas.md) |
+| 1 · Python: fuentes, EDA y limpieza | Entregada | [docs/entregas/01_python.md](docs/entregas/01_python.md) |
+| 2 · SQL: modelo de datos y capa gold | En curso | — |
+| 3 – 8 | Pendientes | — |
+
+## Índice
+
+- **Entrega de la actividad 1:** [docs/entregas/01_python.md](docs/entregas/01_python.md) — idea, fichas de fuentes, EDA, decisiones de limpieza, antes/después y conclusiones.
+- **Datos (fuentes, cómo obtenerlos, variables):** [data/README.md](data/README.md)
+- **EDA:** [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb)
+- **Pipeline raw → silver:** [src/silver.py](src/silver.py)
+- **Informe antes/después (lo genera el pipeline):** [docs/evidencias/silver_antes_despues.md](docs/evidencias/silver_antes_despues.md)
+- **Recolector de datos:** [recolector.py](recolector.py), [fuentes/](fuentes/) y [.github/workflows/recoger.yml](.github/workflows/recoger.yml) — ver [Recolector](#recolector).
+
+## Cómo funciona
+
+```
+ Fuentes abiertas            Recolector (GitHub Actions,         Pipeline de limpieza
+ (tiempo real)               cada 10 min, este repositorio)
+ ───────────────             ───────────────────────────         ─────────────────────────────────
+ Valenbisi        ┐                                               src/silver.py --descargar
+ Tráfico          ├──►  guarda una foto de cada fuente  ──────►   data/raw/     (copia sin tocar)
+ Open-Meteo       │     data/raw/<fuente>/AAAA/MM/DD/HHMM.csv.gz       │  limpieza + validación
+ Renfe GTFS-RT    ┘                                                    ▼
+                                                                  data/silver/<fuente>.parquet
+                                                                  docs/evidencias/silver_antes_despues.md
 ```
 
-1. Descarga los CSV del recolector en `data/raw/` (copia sin modificar). Para reproducir exactamente la muestra de la entrega, usad el estado del repositorio del recolector en la fecha indicada en el informe.
-2. Limpia y valida cada fuente.
-3. Guarda `data/silver/<fuente>.parquet` y el informe `docs/evidencias/silver_antes_despues.md`.
+1. **Recolector.** Las fuentes en tiempo real no guardan su histórico, así que un *workflow* de GitHub Actions las consulta cada 10 minutos y guarda cada foto como un CSV comprimido en `data/raw/` de este mismo repositorio. Funciona solo, sin ordenadores encendidos.
+2. **Pipeline (`src/silver.py`).** Descarga la última versión de esos CSV en tu `data/raw/` local y, para cada fuente, sigue el mismo orden: **carga → diagnóstico → limpieza → validación → guardado**. Cada paso de limpieza responde a un problema detectado en el EDA y queda contado en el informe.
+3. **Salida (capa silver).** Un Parquet por fuente en `data/silver/` (conserva fechas, enteros y booleanos) y un informe Markdown con la comparación antes/después y el resultado de cada validación.
 
-Sin `--descargar`, reutiliza lo que ya haya en `data/raw/`.
+| Silver | Una fila es… | Filas |
+|---|---|---|
+| `valenbisi.parquet` | una estación en una actualización | 473.915 |
+| `meteo.parquet` | un intervalo de 15 min | 1.035 |
+| `renfe_retrasos.parquet` | un tren de Cercanías en una captura | 46.330 |
+| `renfe_avisos.parquet` | un aviso | 379 |
+| `trafico.parquet` | un tramo en una captura | 796.950 |
 
-## Capa silver
+*Cifras de la muestra entregada: 16/11/2026 11:04 – 01/12/2026 15:41.*
 
-| Archivo | Una fila es… | Clave | Campos principales |
+## Instrucciones de ejecución
+
+Requisitos: Python 3.10 o superior.
+
+```bash
+git clone <URL de este repositorio>
+cd <carpeta del repositorio>
+pip install -r requirements.txt
+
+python src/silver.py --descargar   # descarga los datos del recolector y genera silver
+python src/silver.py               # reutiliza lo que ya hay en data/raw/
+```
+
+Tarda uno o dos minutos. Al final debe aparecer `Validaciones: todas correctas` y la tabla antes/después.
+
+- **Notebook:** abrid `notebooks/01_eda.ipynb` y ejecutad *Run All*. Importa las funciones de `src/silver.py` (el proceso no está duplicado) y descarga los datos si no existen.
+- **Ver silver en Excel (opcional):** `python src/exportar_csv.py` crea `data/silver_csv/` con CSV separados por `;`.
+- **Muestra exacta:** `--descargar` trae todo lo acumulado hasta hoy, así que las cifras crecen con el tiempo. Para reproducir la muestra de la entrega, usad el estado del recolector a fecha 01/12/2026.
+
+`data/raw/` la mantiene el recolector automáticamente: no la toquéis a mano. `data/silver/` y `data/silver_csv/` no se suben a GitHub: se regeneran con los comandos anteriores.
+
+## Recolector
+
+| Carpeta en `data/raw/` | Qué contiene | Frecuencia | Fuente |
 |---|---|---|---|
-| `valenbisi.parquet` | una estación en una actualización de la fuente | `estacion_id`, `actualizado` | bicis, anclajes libres, anclajes totales, anclajes no operativos, coordenadas |
-| `meteo.parquet` | un intervalo de 15 min | `hora_dato` | temperatura, humedad, precipitación, viento, rachas |
-| `renfe_retrasos.parquet` | un tren de Cercanías Valencia en una captura | `captura`, `trip_id` | línea, retraso (s), cancelado, retraso atípico |
-| `renfe_avisos.parquet` | un aviso | `aviso_id` | texto, líneas, primera y última aparición |
-| `trafico.parquet` | un tramo en una captura | `captura`, `gid` | tramo, estado |
+| `valenbisi/` | Bicis y anclajes libres por estación | Cada 10 min | Ajuntament de València · CC BY 4.0 |
+| `trafico/` | Estado de cada tramo | Cada 10 min | Ajuntament de València · CC BY 4.0 |
+| `meteo_actual/` | Temperatura, lluvia, viento y rachas | Cada 10 min | Open-Meteo |
+| `meteo_prevision/` | Previsión horaria de 48 h | Cada hora | Open-Meteo |
+| `renfe_retrasos/`, `renfe_avisos/` | Retrasos, cancelaciones y avisos de Cercanías Valencia | Cada 10 min | Renfe (GTFS-Realtime) |
+| `gtfs/` | Horarios oficiales de EMT, Renfe y Metrovalencia | Una vez al día, si cambian | EMT, Renfe, FGV vía NAP |
 
-Todas las horas están en hora de Madrid. `data/raw/` y `data/silver/` no se suben a GitHub: se regeneran con el comando anterior.
+Cada ejecución crea archivos nuevos (`AAAA/MM/DD/HHMM.csv.gz`) sin reescribir los anteriores; la columna `captura` es la hora de la foto (Madrid).
+
+- **Automático:** el workflow [recoger.yml](.github/workflows/recoger.yml) se ejecuta cada 10 min y hace commit de los datos nuevos. Requiere *Settings › Actions › General › Workflow permissions › Read and write*. Clave opcional para Metrovalencia: secreto `NAP_API_KEY` (nunca en el código).
+- **A mano:** `python recolector.py` (todas las fuentes) o `python recolector.py --fuentes valenbisi meteo`.
+- **Mantenimiento:** revisad la pestaña *Actions* una vez por semana; si una fuente cambia de formato, falla solo esa y el resto se sigue guardando.
+
+El repositorio es **público** porque GitHub Actions es gratuito sin límite en repositorios públicos (en uno privado, ejecutar cada 10 minutos agota los minutos gratuitos). Los datos son abiertos y no hay credenciales en el código.
+
+## Estructura
+
+```
+├── README.md
+├── requirements.txt
+├── recolector.py, utils.py, logs.py   recolector
+├── fuentes/                   un módulo por fuente
+├── .github/workflows/         recoger.yml (cada 10 min)
+├── data/
+│   ├── README.md              fuentes, acceso y variables
+│   └── raw/                   lo guarda el recolector
+├── docs/
+│   ├── entregas/              00_ideas.md, 01_python.md, …
+│   └── evidencias/            silver_antes_despues.md
+├── notebooks/
+│   └── 01_eda.ipynb
+└── src/
+    ├── silver.py              pipeline raw → silver
+    └── exportar_csv.py        silver → CSV (opcional)
+```
+
+## Pendientes
+
+- Completar en `01_python.md` por qué elegimos esta idea a partir del feedback de la actividad 0.
+- Confirmar las condiciones de uso de Open-Meteo y Renfe (Valenbisi y tráfico: CC BY 4.0, confirmadas).
+- Añadir el calendario de festivos de Valencia.
+- Revisar con los avisos los retrasos de más de 1 h de la C6.
+
+## Atribución de datos
+
+Valenbisi y estado del tráfico: Ajuntament de València, [portal de datos abiertos](https://opendata.vlci.valencia.es), CC BY 4.0. Tiempo: [Open-Meteo.com](https://open-meteo.com). Cercanías: Renfe (GTFS-Realtime).
