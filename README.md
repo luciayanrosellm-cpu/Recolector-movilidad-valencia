@@ -102,7 +102,7 @@ Cada ejecución crea archivos nuevos (`AAAA/MM/DD/HHMM.csv.gz`) sin reescribir l
 El repositorio es **público** porque GitHub Actions es gratuito sin límite en repositorios públicos (en uno privado, ejecutar cada 10 minutos agota los minutos gratuitos). Los datos son abiertos y no hay credenciales en el código.
 
 ## Estructura
-
+```
 │
 ├── .github/
 │   └── workflows/
@@ -154,7 +154,7 @@ El repositorio es **público** porque GitHub Actions es gratuito sin límite en 
 ├── requirements.txt
 ├── recolector.py
 └── logs.py
-
+```
 
 ## Pendientes
 
