@@ -51,6 +51,7 @@ También habría que comprobar si los patrones de gasto de una persona son sufic
 
 
 
+
 # Idea · StockSense: previsión de demanda y planificación de stock
 
 **Descripción.** Herramienta para pymes de distribución o retail que prevé la demanda de cada producto y recomienda cuándo y cuánto pedir para no quedarse sin existencias ni acumular stock de más.
@@ -73,7 +74,7 @@ También habría que comprobar si los patrones de gasto de una persona son sufic
 
 
 
-## Propuesta 3 · Asistente de movilidad cotidiana en Valencia
+# Propuesta 3 · Asistente de movilidad cotidiana en Valencia
 
 ### 1. Título y descripción
 Una aplicación para ayudar a residentes y turistas en Valencia a organizar sus desplazamientos y actividades según la meteorología y la información de movilidad disponible.
