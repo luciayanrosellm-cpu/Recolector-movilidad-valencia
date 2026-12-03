@@ -61,7 +61,8 @@ def _filtro_renfe_valencia(zip_bytes: bytes) -> tuple[set, set, dict]:
 
 
 def renfe(raiz: Path, ahora: datetime) -> None:
-    from google.transit import gtfs_realtime_pb2  # pip install gtfs-realtime-bindings
+    from google.transit import \
+        gtfs_realtime_pb2  # pip install gtfs-realtime-bindings
 
     zip_local = ultimo_gtfs(raiz, "renfe")
     if zip_local:
