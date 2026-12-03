@@ -10,3 +10,6 @@ venv/
 env/
 ENV/
 .python-version
+# Datos limpios: se regeneran con python src/silver.py
+data/silver/
+data/silver_csv/
