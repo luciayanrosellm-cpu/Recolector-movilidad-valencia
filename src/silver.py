@@ -24,12 +24,12 @@ from cleaning.meteo import limpiar_meteo
 from cleaning.renfe import limpiar_avisos, limpiar_renfe
 from cleaning.trafico import limpiar_trafico
 from cleaning.valenbisi import limpiar_valenbisi
+from utils import (RAIZ, RAW, SILVER, cargar_raw, descargar_raw, diagnostico,
+                   miles)
 from validation.meteo import validar_meteo
 from validation.renfe import validar_avisos, validar_renfe
 from validation.trafico import validar_trafico
 from validation.valenbisi import validar_valenbisi
-from utils import (RAIZ, RAW, SILVER, cargar_raw, descargar_raw, diagnostico,
-                   miles)
 
 log = logging.getLogger("silver")
 

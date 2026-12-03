@@ -86,7 +86,7 @@ def ultimo_gtfs(raiz: Path, operador: str) -> Path | None:
 
 def a_hora_madrid(serie: pd.Series) -> pd.Series:
     """
-    '2026-11-19T10:01:00+01:00' -> datetime sin zona, en hora de Madrid 
+    '2026-11-19T10:01:00+01:00' -> datetime sin zona, en hora de Madrid
     (el recolector ya guarda esa hora).
     """
     return pd.to_datetime(serie.str.slice(0, 19), format="ISO8601")
@@ -94,7 +94,7 @@ def a_hora_madrid(serie: pd.Series) -> pd.Series:
 
 def diagnostico(tabla: pd.DataFrame, clave: list[str]) -> dict:
     """
-    Resumen de calidad: dimensiones, nulos y duplicados por clave 
+    Resumen de calidad: dimensiones, nulos y duplicados por clave
     (sin contar la columna 'archivo').
     """
     tabla = tabla.drop(columns="archivo", errors="ignore")

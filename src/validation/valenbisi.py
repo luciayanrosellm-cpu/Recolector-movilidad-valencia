@@ -1,4 +1,5 @@
 import pandas as pd
+
 from utils import LAT_VALENCIA, LON_VALENCIA
 
 
