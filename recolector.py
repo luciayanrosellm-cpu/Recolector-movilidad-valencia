@@ -36,7 +36,8 @@ from src.sources.meteo import meteo
 from src.sources.renfe import renfe
 from src.sources.trafico import trafico
 from src.sources.valenbisi import valenbisi
-from src.logs import log
+
+log = logging.getLogger("recolector")
 
 ZONA = ZoneInfo("Europe/Madrid")
 CABECERAS = {"User-Agent": "recolector-movilidad-valencia (proyecto academico)"}

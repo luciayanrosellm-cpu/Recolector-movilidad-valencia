@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from utils import descargar, guardar, ultimo_gtfs
+from src.utils import descargar, guardar, ultimo_gtfs
 
 URL_RENFE_AVISOS = "https://gtfsrt.renfe.com/alerts.pb"
 URL_RENFE_RETRASOS = "https://gtfsrt.renfe.com/trip_updates.pb"
