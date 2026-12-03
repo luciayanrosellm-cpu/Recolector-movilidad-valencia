@@ -31,12 +31,12 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fuentes.gtfs import gtfs
-from fuentes.meteo import meteo
-from fuentes.renfe import renfe
-from fuentes.trafico import trafico
-from fuentes.valenbisi import valenbisi
 from logs import log
+from source.gtfs import gtfs
+from source.meteo import meteo
+from source.renfe import renfe
+from source.trafico import trafico
+from source.valenbisi import valenbisi
 
 ZONA = ZoneInfo("Europe/Madrid")
 CABECERAS = {"User-Agent": "recolector-movilidad-valencia (proyecto academico)"}

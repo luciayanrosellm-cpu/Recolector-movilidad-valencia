@@ -103,24 +103,59 @@ El repositorio es **público** porque GitHub Actions es gratuito sin límite en 
 
 ## Estructura
 
-```
-├── README.md
-├── requirements.txt
-├── recolector.py, utils.py, logs.py   recolector
-├── fuentes/                   un módulo por fuente
-├── .github/workflows/         recoger.yml (cada 10 min)
+│
+├── .github/
+│   └── workflows/
+│       └── recoger.yml
+│
 ├── data/
-│   ├── README.md              fuentes, acceso y variables
-│   └── raw/                   lo guarda el recolector
+│   ├── README.md 
+│   │
+│   └── raw/                 
+│       ├── renfe/
+│       ├── valenbisi/
+│       ├── meteorologia/
+│       └── gtfs/
+│   
+│
 ├── docs/
-│   ├── entregas/              00_ideas.md, 01_python.md, …
-│   └── evidencias/            silver_antes_despues.md
+│   ├── entregas/
+│   │   ├── 00_ideas.md
+│   │   ├── 01_python.md
+│   │   └── ...
+│   │
+│   └── evidencias/
+│       └── silver_antes_despues.md
+│
 ├── notebooks/
 │   └── 01_eda.ipynb
-└── src/
-    ├── silver.py              pipeline raw → silver
-    └── exportar_csv.py        silver → CSV (opcional)
-```
+│
+├── src/
+│   │
+│   ├── sources/                  
+│   │   ├── renfe.py
+│   │   ├── valenbisi.py
+│   │   └── meteo.py
+│   │
+│   ├── cleaning/                  
+│   │   ├── renfe.py
+│   │   ├── valenbisi.py
+│   │   └── meteo.py
+│   │
+│   ├── validation/                 
+│   │   ├── renfe.py
+│   │   ├── valenbisi.py
+│   │   └── meteo.py
+│   │
+│   ├── exportar_csv.py
+│   ├── silver.py
+│   └── utils.py
+│
+├── README.md
+├── requirements.txt
+├── recolector.py
+└── logs.py
+
 
 ## Pendientes
 
