@@ -31,7 +31,7 @@ Máster de Data Science e IA · Edición 2026–2027
 - **EDA:** [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb)
 - **Pipeline raw → silver:** [src/silver.py](src/silver.py)
 - **Informe antes/después (lo genera el pipeline):** [docs/evidencias/silver_antes_despues.md](docs/evidencias/silver_antes_despues.md)
-- **Recolector de datos:** [recolector.py](recolector.py), [fuentes/](fuentes/) y [.github/workflows/recoger.yml](.github/workflows/recoger.yml) — ver [Recolector](#recolector).
+- **Recolector de datos:** [recolector.py](recolector.py), [src/sources/](src/sources/) y [.github/workflows/recoger.yml](.github/workflows/recoger.yml) — ver [Recolector](#recolector).
 
 ## Cómo funciona
 
@@ -78,9 +78,9 @@ Tarda uno o dos minutos. Al final debe aparecer `Validaciones: todas correctas` 
 
 - **Notebook:** abrid `notebooks/01_eda.ipynb` y ejecutad *Run All*. Importa las funciones de `src/silver.py` (el proceso no está duplicado) y descarga los datos si no existen.
 - **Ver silver en Excel (opcional):** `python src/exportar_csv.py` crea `data/silver_csv/` con CSV separados por `;`.
-- **Muestra exacta:** `--descargar` trae todo lo acumulado hasta hoy, así que las cifras crecen con el tiempo. Para reproducir la muestra de la entrega, usad el estado del recolector a fecha 01/12/2026.
+- **Muestra de entrega vs datos en curso:** las cifras de la tabla silver de arriba (y de [docs/entregas/01_python.md](docs/entregas/01_python.md)) corresponden a la muestra del 16/11/2026 – 01/12/2026 (informe en commit `abfeb7865…`; datos en `e88d3e21f…`). `--descargar` trae el tip de `main` (más capturas) y **sustituye** el `data/raw/` local: para reproducir la muestra sin pisar los datos actuales, usad una carpeta o *worktree* aparte — ver [reproducibilidad](docs/entregas/01_python.md#muestra-de-entrega-vs-datos-en-curso).
 
-`data/raw/` la mantiene el recolector automáticamente: no la toquéis a mano. `data/silver/` y `data/silver_csv/` no se suben a GitHub: se regeneran con los comandos anteriores.
+`data/raw/` **sí está versionado** en GitHub (lo mantiene el recolector; no lo toquéis a mano). `data/silver/` y `data/silver_csv/` **no** se suben: se regeneran en local con los comandos anteriores.
 
 ## Recolector
 
@@ -88,10 +88,10 @@ Tarda uno o dos minutos. Al final debe aparecer `Validaciones: todas correctas` 
 |---|---|---|---|
 | `valenbisi/` | Bicis y anclajes libres por estación | Cada 10 min | Ajuntament de València · CC BY 4.0 |
 | `trafico/` | Estado de cada tramo | Cada 10 min | Ajuntament de València · CC BY 4.0 |
-| `meteo_actual/` | Temperatura, lluvia, viento y rachas | Cada 10 min | Open-Meteo |
-| `meteo_prevision/` | Previsión horaria de 48 h | Cada hora | Open-Meteo |
-| `renfe_retrasos/`, `renfe_avisos/` | Retrasos, cancelaciones y avisos de Cercanías Valencia | Cada 10 min | Renfe (GTFS-Realtime) |
-| `gtfs/` | Horarios oficiales de EMT, Renfe y Metrovalencia | Una vez al día, si cambian | EMT, Renfe, FGV vía NAP |
+| `meteo_actual/` | Temperatura, lluvia, viento y rachas | Cada 10 min | Open-Meteo · CC BY 4.0 (API gratis no comercial, con límites) |
+| `meteo_prevision/` | Previsión horaria de 48 h | Cada hora | Open-Meteo · CC BY 4.0 (API gratis no comercial, con límites) |
+| `renfe_retrasos/`, `renfe_avisos/` | Retrasos, cancelaciones y avisos de Cercanías Valencia | Captura cada 10 min (fuente ~20 s) | Renfe GTFS-RT · CC BY 4.0 |
+| `gtfs/` | Horarios oficiales de EMT, Renfe y Metrovalencia | Una vez al día, si cambian | EMT, Renfe (CC BY 4.0), FGV vía NAP |
 
 Cada ejecución crea archivos nuevos (`AAAA/MM/DD/HHMM.csv.gz`) sin reescribir los anteriores; la columna `captura` es la hora de la foto (Madrid).
 
@@ -109,20 +109,20 @@ El repositorio es **público** porque GitHub Actions es gratuito sin límite en 
 │       └── recoger.yml
 │
 ├── data/
-│   ├── README.md 
-│   │
-│   └── raw/                 
-│       ├── renfe/
+│   ├── README.md
+│   └── raw/                    # versionado en GitHub (recolector)
 │       ├── valenbisi/
-│       ├── meteo/
+│       ├── trafico/
+│       ├── meteo_actual/
+│       ├── meteo_prevision/
+│       ├── renfe_retrasos/
+│       ├── renfe_avisos/
 │       └── gtfs/
 │
 ├── docs/
 │   ├── entregas/
 │   │   ├── 00_ideas.md
-│   │   ├── 01_python.md
-│   │   └── ...
-│   │
+│   │   └── 01_python.md
 │   └── evidencias/
 │       └── silver_antes_despues.md
 │
@@ -130,39 +130,38 @@ El repositorio es **público** porque GitHub Actions es gratuito sin límite en 
 │   └── 01_eda.ipynb
 │
 ├── src/
-│   │
-│   ├── sources/                  
-│   │   ├── renfe.py
+│   ├── sources/                # clientes del recolector
 │   │   ├── valenbisi.py
-│   │   └── meteo.py
-│   │
-│   ├── cleaning/                  
+│   │   ├── trafico.py
+│   │   ├── meteo.py
 │   │   ├── renfe.py
+│   │   └── gtfs.py
+│   ├── cleaning/
 │   │   ├── valenbisi.py
-│   │   └── meteo.py
-│   │
-│   ├── validation/                 
-│   │   ├── renfe.py
+│   │   ├── trafico.py
+│   │   ├── meteo.py
+│   │   └── renfe.py
+│   ├── validation/
 │   │   ├── valenbisi.py
-│   │   └── meteo.py
-│   │
+│   │   ├── trafico.py
+│   │   ├── meteo.py
+│   │   └── renfe.py
 │   ├── exportar_csv.py
 │   ├── silver.py
 │   └── utils.py
 │
 ├── README.md
 ├── requirements.txt
-├── recolector.py
-└── logs.py
+└── recolector.py
 ```
+
+`data/silver/` y `data/silver_csv/` se crean en local al ejecutar el pipeline; no aparecen en el árbol del repositorio.
 
 ## Pendientes
 
-- Completar en `01_python.md` por qué elegimos esta idea a partir del feedback de la actividad 0.
-- Confirmar las condiciones de uso de Open-Meteo y Renfe (Valenbisi y tráfico: CC BY 4.0, confirmadas).
 - Añadir el calendario de festivos de Valencia.
 - Revisar con los avisos los retrasos de más de 1 h de la C6.
 
 ## Atribución de datos
 
-Valenbisi y estado del tráfico: Ajuntament de València, [portal de datos abiertos](https://opendata.vlci.valencia.es), CC BY 4.0. Tiempo: [Open-Meteo.com](https://open-meteo.com). Cercanías: Renfe (GTFS-Realtime).
+Valenbisi y estado del tráfico: Ajuntament de València, [portal de datos abiertos](https://opendata.vlci.valencia.es), CC BY 4.0. Tiempo: [Open-Meteo.com](https://open-meteo.com), [CC BY 4.0](https://open-meteo.com/en/license) (API gratuita no comercial, [términos](https://open-meteo.com/en/terms)). Cercanías: Renfe — [retrasos](https://data.renfe.com/es/dataset/horarios-viaje-cercanias), [avisos](https://data.renfe.com/dataset/incidencias-avisos) y [horarios GTFS](https://data.renfe.com/es/dataset/horarios-cercanias), CC BY 4.0 (transformación y redistribución con atribución).

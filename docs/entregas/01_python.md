@@ -2,7 +2,9 @@
 
 ## 1. Idea candidata y datos necesarios
 
-**Idea candidata:** asistente de movilidad cotidiana en Valencia, que anticipa si un trayecto habitual se verá afectado por la disponibilidad de Valenbisi, el tiempo o los retrasos de Cercanías. *(Completar: por qué se eligió a partir del feedback de la actividad 0.)*
+**Idea candidata:** asistente de movilidad cotidiana en Valencia, que anticipa si un trayecto habitual se verá afectado por la disponibilidad de Valenbisi, el tiempo o los retrasos de Cercanías.
+
+**Por qué esta idea (actividad 0 → 1).** Entre las propuestas del equipo, esta ataca un problema real y diario: residentes (y también turistas) tienen que cruzar a mano varias apps para saber si su desplazamiento casa–trabajo–actividad se complica por falta de bicis/anclajes, lluvia/viento o retrasos de Cercanías. Las fuentes abiertas necesarias son accesibles sin registro (Valenbisi, Open-Meteo, Renfe GTFS-RT; el tráfico como complemento) y se refuerzan entre sí. El feedback del profesor orientó el alcance: **empezar por un trayecto habitual y pocas estaciones de Valenbisi**, mantener las **referencias temporales** (hora de salida, capturas) y, más adelante, valorar modelos predictivos **frente a baselines simples** (por ejemplo, la media a esa hora en días parecidos) antes de complicar el producto. El MVP se centra en ese trayecto acotado; el tráfico queda fuera del MVP y el calendario de festivos sigue pendiente.
 
 | Necesidad del producto | Información | Variables principales | Estado |
 |---|---|---|---|
@@ -41,7 +43,7 @@ Las fuentes en tiempo real no guardan su pasado. Por eso el equipo creó un **re
 | Apartado | Detalle |
 |---|---|
 | Origen y acceso | <https://open-meteo.com>, API sin registro, coordenadas del centro de Valencia (39,47; −0,38) |
-| Condiciones de uso | **Pendiente de confirmar** en su web: condiciones distintas para uso comercial y no comercial. Alternativa oficial: AEMET OpenData (requiere clave gratuita) |
+| Condiciones de uso | **CC BY 4.0** (confirmado el 13/12/2026 en <https://open-meteo.com/en/license> y <https://open-meteo.com/en/terms>). La API gratuita es para uso **no comercial**, con límites (p. ej. 10 000 llamadas/día, 5 000/hora, 600/minuto). Se puede copiar, transformar y redistribuir el material citando la fuente y enlazando la licencia (p. ej. «Weather data by Open-Meteo.com»). Alternativa oficial: AEMET OpenData (requiere clave gratuita) |
 | Protección y privacidad | Sin datos personales |
 | Frecuencia y cobertura | Observación en intervalos de 15 min (y previsión horaria de 48 h, guardada aparte). Un único punto para toda la ciudad: no recoge diferencias entre barrios |
 | Granularidad | Una fila = un intervalo de 15 min. Campos: temperatura (°C), humedad (%), precipitación (mm), código de tiempo, viento y rachas (km/h) |
@@ -50,10 +52,10 @@ Las fuentes en tiempo real no guardan su pasado. Por eso el equipo creó un **re
 
 | Apartado | Detalle |
 |---|---|
-| Origen y acceso | Renfe, GTFS-Realtime: `gtfsrt.renfe.com/trip_updates.pb` y `alerts.pb`, sin registro. Se filtran a la zona de Valencia con los horarios oficiales (GTFS) |
-| Condiciones de uso | **Pendiente de confirmar** en el portal de datos de Renfe |
+| Origen y acceso | Renfe, GTFS-Realtime: `gtfsrt.renfe.com/trip_updates.pb` y `alerts.pb`, sin registro. Se filtran a la zona de Valencia con los horarios oficiales (GTFS). Portales: [retrasos / trip updates](https://data.renfe.com/es/dataset/horarios-viaje-cercanias), [incidencias y avisos](https://data.renfe.com/dataset/incidencias-avisos), [horarios GTFS](https://data.renfe.com/es/dataset/horarios-cercanias) |
+| Condiciones de uso | **CC BY 4.0** en los tres conjuntos (confirmado el 13/12/2026 en las fichas de Renfe Data). Permite usar, transformar y redistribuir citando a Renfe y la licencia. Uso académico/no comercial del proyecto compatible con esas condiciones |
 | Protección y privacidad | Sin datos personales |
-| Frecuencia y cobertura | Tiempo real. Líneas C1 a C6 del núcleo de Valencia |
+| Frecuencia y cobertura | La fuente publica retrasos y avisos con actualización ~**cada 20 s**; nuestro recolector guarda una foto cada **~10 min** (no sustituye el feed en tiempo real). Líneas C1 a C6 del núcleo de Valencia |
 | Granularidad | Retrasos: una fila = un tren en una captura (clave `captura` + `trip_id`). Avisos: una fila = un aviso activo en una captura |
 
 ### Fuentes descartadas
@@ -91,7 +93,7 @@ Código: [`src/silver.py`](../../src/silver.py). Orden: carga → diagnóstico �
 
 ## 5. Antes y después
 
-Informe completo, generado por el pipeline: [`docs/evidencias/silver_antes_despues.md`](../evidencias/silver_antes_despues.md).
+Informe completo de la **muestra de entrega** (congelada): [`docs/evidencias/silver_antes_despues.md`](../evidencias/silver_antes_despues.md). Cifras alineadas con el notebook [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb).
 
 | Fuente | Filas antes | Columnas antes | Filas después | Columnas después | Duplicados por clave (antes) |
 |---|---|---|---|---|---|
@@ -101,10 +103,33 @@ Informe completo, generado por el pipeline: [`docs/evidencias/silver_antes_despu
 | renfe_avisos | 29.779 | 8 | 379 | 8 | 29400 |
 | trafico | 796.950 | 7 | 796.950 | 5 | 0 |
 
+### Muestra de entrega vs datos en curso
+
+El recolector sigue guardando capturas cada ~10 min, así que `data/raw/` en `main` **crece** y un `python src/silver.py` sobre el tip actual produce **más filas** que la tabla anterior. Eso no invalida la entrega: las cifras de esta sección (y del notebook) corresponden a la **muestra original** del periodo 16/11/2026 11:04 – 01/12/2026 15:41.
+
+| Referencia | Commit | Qué fija |
+|---|---|---|
+| Informe + notebook de la actividad 1 | `abfeb7865f39e5e2514ead5890d80e67ada24a3d` | Documentación y salidas con las cifras de la tabla |
+| Datos históricos que reproducen esas cifras | `e88d3e21fd7e17bf3eb5ade0d2236d9912fd18c8` (*Datos 2026-12-01 14:42 UTC*) | Estado de `data/raw/` al cierre de la muestra (p. ej. 1.415 archivos en `meteo_actual/`) |
+
+**Cómo recuperar la muestra sin pisar los datos actuales** (en una carpeta aparte; no hacer checkout de esos commits sobre el working tree del recolector):
+
+```bash
+# Opción recomendada: worktree solo con el tip de código + raw histórico extraído
+git worktree add /tmp/act1-muestra e88d3e21fd7e17bf3eb5ade0d2236d9912fd18c8
+# O bien, desde el repo actual, volcar raw a otro directorio:
+mkdir -p /tmp/act1-repro && git archive e88d3e21fd7e17bf3eb5ade0d2236d9912fd18c8 data/raw \
+  | tar -x -C /tmp/act1-repro
+# Copiar el código actual (src/, requirements.txt, …) a /tmp/act1-repro y ejecutar:
+#   pip install -r requirements.txt && python src/silver.py
+```
+
+No usar `python src/silver.py --descargar` si el objetivo es la muestra de entrega: descarga el tip de `main` (datos en curso) y **borra** el `data/raw/` local antes de sustituirlo. Atención: si `data/raw/` **no existe**, `src/silver.py` descarga el tip automáticamente (mismo efecto que `--descargar`). Para la muestra histórica, el `data/raw/` recuperado debe estar en su sitio **antes** de ejecutar el pipeline.
+
 ## 6. Conclusiones
 
-- **Los datos sirven para la idea:** hay disponibilidad real por estación con la resolución necesaria, tiempo y retrasos de tren, todo con acceso confirmado y automatizado.
+- **Los datos sirven para la idea:** hay disponibilidad real por estación con la resolución necesaria, tiempo y retrasos de tren, todo con acceso confirmado (CC BY 4.0) y automatizado.
 - **Falta información:** episodios de lluvia (el efecto del tiempo todavía no se puede medir), más semanas de datos y el calendario de festivos.
-- **Cambios de alcance:** el tráfico queda fuera del MVP; metro y autobús solo con horarios.
+- **Cambios de alcance:** el tráfico queda fuera del MVP; metro y autobús solo con horarios; el producto arranca con un trayecto habitual y pocas estaciones.
 - **Limitaciones y sesgos:** huecos de captura (12 de más de 1 h, sobre todo los primeros días); un único punto meteorológico para toda la ciudad; muestra de días laborables de otoño, que no representa el verano ni las Fallas.
-- **Siguiente paso:** mantener el recolector y revisar su cobertura cada semana, confirmar las condiciones de uso pendientes y cargar silver en la base de datos (actividad 2).
+- **Siguiente paso:** mantener el recolector y revisar su cobertura cada semana; comparar más adelante baselines simples frente a modelos predictivos; cargar silver en la base de datos (actividad 2).
